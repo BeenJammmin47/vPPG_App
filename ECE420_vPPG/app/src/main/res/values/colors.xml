@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <color name="purple_200">#FFBB86FC</color>
+    <color name="purple_500">#FF6200EE</color>
+    <color name="purple_700">#FF3700B3</color>
+    <color name="teal_200">#FF03DAC5</color>
+    <color name="teal_700">#FF018786</color>
+    <color name="black">#FF000000</color>
+    <color name="white">#FFFFFFFF</color>
+
+    <!-- Heart-rate-monitor palette. Change a value here and it updates everywhere it is used. -->
+    <color name="monitor_bg">#FF000000</color>          <!-- screen background -->
+    <color name="monitor_tile">#FF0D0F11</color>        <!-- tile / panel fill -->
+    <color name="monitor_tile_border">#FF23272B</color> <!-- tile outline -->
+    <color name="monitor_label">#FF8A9099</color>       <!-- small grey labels -->
+    <color name="monitor_text">#FFE6E8EB</color>        <!-- normal light text -->
+    <color name="monitor_green">#FF00E676</color>       <!-- heart rate, primary accent -->
+    <color name="monitor_amber">#FFFFC400</color>       <!-- confidence -->
+    <color name="monitor_cyan">#FF18FFFF</color>        <!-- SNR -->
+    <color name="monitor_red">#FFFF3D3D</color>         <!-- Stop button -->
+    <color name="roi_green">#FF00FF00</color>           <!-- matches ROI boxes (Color.GREEN) -->
+</resources>

@@ -1,0 +1,378 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!--
+  "Heart-rate monitor" layout for a landscape tablet:
+
+    Live Video Feed
+    ┌─ camera ─┐ ┌──── HEART RATE ────┐ ┌ controls ┐
+    │          │ ├ CONF ┬ SOURCE ┬ SNR┤ │          │
+    └──────────┘ └──────┴────────┴────┘ └──────────┘
+    ┌───────────────  ROI signals  ────────────────┐
+    └──────────────────────────────────────────────┘
+
+  Heights use layout_weight instead of fixed dp, so the layout stretches to fit screen
+  Colors live in res/values/colors.xml
+-->
+
+<!--
+    Overarching layout of app
+-->
+<LinearLayout xmlns:android="http://schemas.android.com/apk/res/android"
+    xmlns:app="http://schemas.android.com/apk/res-auto"
+    android:layout_width="match_parent"
+    android:layout_height="match_parent"
+    android:background="@color/monitor_bg"
+    android:orientation="vertical"
+    android:padding="16dp">
+
+    <!-- Title: Live Video Feed -->
+    <TextView
+        android:layout_width="wrap_content"
+        android:layout_height="wrap_content"
+        android:layout_marginBottom="12dp"
+        android:text="Live Video Feed"
+        android:textAppearance="?attr/textAppearanceTitleLarge"
+        android:textColor="@color/monitor_text" />
+
+    <!-- TOP ROW: camera | vitals | controls -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_weight="1.25"
+        android:orientation="horizontal">
+
+        <!-- Camera preview. FrameLayout stacks its children, so later children are drawn on top(ROIs).
+        Establish width/height, weight, and set background color to black -->
+        <FrameLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_weight="1"
+            android:background="@android:color/black">
+
+            <!-- CameraX draws the live feed into this view.
+            Sizing to match frame -->
+            <androidx.camera.view.PreviewView
+                android:id="@+id/previewView"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent" />
+
+            <!-- ROI overlay (drawn on top of camera feed)
+            Sizing to match frame, green set in ROIOverlayView -->
+            <com.example.ece420_vppg.ROIOverlayView
+                android:id="@+id/roiOverlay"
+                android:layout_width="match_parent"
+                android:layout_height="match_parent"
+                android:clickable="false" />
+
+            <!-- FPS readout, pinned to top-left corner, green for visibility
+            Set FPS text in MainActivity:388  -->
+            <TextView
+                android:id="@+id/fpsText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="top|start"
+                android:layout_margin="8dp"
+                android:shadowColor="#CC000000"
+                android:shadowRadius="4"
+                android:text="FPS: --"
+                android:textColor="@color/roi_green"
+                android:textSize="18sp"
+                android:textStyle="bold" />
+
+            <!-- Shown instead of the feed when permission is missing -->
+            <TextView
+                android:id="@+id/permissionText"
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_gravity="center"
+                android:text="Camera permission required"
+                android:textColor="@color/monitor_text"
+                android:visibility="gone" />
+        </FrameLayout>
+
+        <!-- MIDDLE: vitals. Heart rate gets the full top half, three smaller tiles below. -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="12dp"
+            android:layout_weight="1"
+            android:orientation="vertical">
+
+            <!-- HEART RATE tile -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_weight="1.4"
+                android:background="@drawable/monitor_tile"
+                android:orientation="vertical"
+                android:padding="12dp">
+
+                <!-- Heart rate label in top left corner -->
+                <TextView
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:letterSpacing="0.1"
+                    android:text="♥  HEART RATE"
+                    android:textColor="@color/monitor_green"
+                    android:textSize="14sp"
+                    android:textStyle="bold" />
+
+                <!-- BPM value, set in MainActivity:534
+                autoSize shrinks the text if it would not fit the box -->
+                <TextView
+                    android:id="@+id/bpmText"
+                    android:layout_width="match_parent"
+                    android:layout_height="0dp"
+                    android:layout_weight="1"
+                    android:fontFamily="sans-serif-condensed"
+                    android:gravity="center"
+                    android:maxLines="1"
+                    android:text="-- BPM"
+                    android:textColor="@color/monitor_green"
+                    android:textStyle="bold"
+                    app:autoSizeMaxTextSize="88sp"
+                    app:autoSizeMinTextSize="24sp"
+                    app:autoSizeTextType="uniform" />
+
+                <!-- Status line below BPM -->
+                <TextView
+                    android:id="@+id/bpmStatusText"
+                    android:layout_width="match_parent"
+                    android:layout_height="wrap_content"
+                    android:gravity="center"
+                    android:text="Press Start to begin measuring"
+                    android:textColor="@color/monitor_label"
+                    android:textSize="14sp" />
+            </LinearLayout>
+
+            <!-- Row of three smaller tiles -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="0dp"
+                android:layout_marginTop="12dp"
+                android:layout_weight="1"
+                android:orientation="horizontal">
+
+                <!-- CONFIDENCE tile-->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_weight="1"
+                    android:background="@drawable/monitor_tile"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+                    <!-- Confidence label -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.1"
+                        android:text="CONFIDENCE"
+                        android:textColor="@color/monitor_label"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <!-- Confidence value, set in MainActivity:537 -->
+                    <TextView
+                        android:id="@+id/confidenceText"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-condensed"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:text="--%"
+                        android:textColor="@color/monitor_amber"
+                        android:textStyle="bold"
+                        app:autoSizeMaxTextSize="40sp"
+                        app:autoSizeMinTextSize="12sp"
+                        app:autoSizeTextType="uniform" />
+                </LinearLayout>
+
+                <!-- SOURCE ROI tile -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/monitor_tile"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+                    <!-- Source ROI label -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.1"
+                        android:text="SOURCE"
+                        android:textColor="@color/monitor_label"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <!-- Source ROI, set in MainActivity:542 -->
+                    <TextView
+                        android:id="@+id/sourceText"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-condensed"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:text="ROI --"
+                        android:textColor="@color/monitor_text"
+                        android:textStyle="bold"
+                        app:autoSizeMaxTextSize="40sp"
+                        app:autoSizeMinTextSize="12sp"
+                        app:autoSizeTextType="uniform" />
+                </LinearLayout>
+
+                <!-- SNR tile -->
+                <LinearLayout
+                    android:layout_width="0dp"
+                    android:layout_height="match_parent"
+                    android:layout_marginStart="12dp"
+                    android:layout_weight="1"
+                    android:background="@drawable/monitor_tile"
+                    android:orientation="vertical"
+                    android:padding="10dp">
+
+                    <!-- SNR label -->
+                    <TextView
+                        android:layout_width="wrap_content"
+                        android:layout_height="wrap_content"
+                        android:letterSpacing="0.1"
+                        android:text="SNR"
+                        android:textColor="@color/monitor_label"
+                        android:textSize="12sp"
+                        android:textStyle="bold" />
+
+                    <!-- SNR value, set in MainActivity:549 -->
+                    <TextView
+                        android:id="@+id/snrText"
+                        android:layout_width="match_parent"
+                        android:layout_height="0dp"
+                        android:layout_weight="1"
+                        android:fontFamily="sans-serif-condensed"
+                        android:gravity="center"
+                        android:maxLines="2"
+                        android:text="-- dB"
+                        android:textColor="@color/monitor_cyan"
+                        android:textStyle="bold"
+                        app:autoSizeMaxTextSize="40sp"
+                        app:autoSizeMinTextSize="12sp"
+                        app:autoSizeTextType="uniform" />
+                </LinearLayout>
+            </LinearLayout>
+        </LinearLayout>
+
+        <!-- RIGHT: start/stop & camera controls -->
+        <LinearLayout
+            android:layout_width="0dp"
+            android:layout_height="match_parent"
+            android:layout_marginStart="12dp"
+            android:layout_weight="0.6"
+            android:background="@drawable/monitor_tile"
+            android:orientation="vertical"
+            android:padding="12dp">
+
+            <!-- Start/Stop measurement, set up in MainActivity - startMeasurement() & stopMeasurement() -->
+            <com.google.android.material.button.MaterialButton
+                android:id="@+id/startStopButton"
+                android:layout_width="match_parent"
+                android:layout_height="72dp"
+                android:enabled="false"
+                android:text="Start"
+                android:textSize="20sp"
+                android:textStyle="bold"
+                app:cornerRadius="12dp" />
+
+            <!-- Label -->
+            <TextView
+                android:layout_width="wrap_content"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="20dp"
+                android:letterSpacing="0.1"
+                android:text="CAMERA"
+                android:textColor="@color/monitor_label"
+                android:textSize="12sp"
+                android:textStyle="bold" />
+
+            <!-- Flashlight switch row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="8dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Flashlight"
+                    android:textColor="@color/monitor_text"
+                    android:textSize="16sp" />
+
+                <!-- Switch mechanism -->
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/flashlightSwitch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:enabled="false" />
+            </LinearLayout>
+
+            <!-- Exposure lock switch row -->
+            <LinearLayout
+                android:layout_width="match_parent"
+                android:layout_height="wrap_content"
+                android:layout_marginTop="4dp"
+                android:gravity="center_vertical"
+                android:orientation="horizontal">
+
+                <TextView
+                    android:layout_width="0dp"
+                    android:layout_height="wrap_content"
+                    android:layout_weight="1"
+                    android:text="Lock Exposure"
+                    android:textColor="@color/monitor_text"
+                    android:textSize="16sp" />
+
+                <!-- Switch mechanism -->
+                <com.google.android.material.switchmaterial.SwitchMaterial
+                    android:id="@+id/exposureSwitch"
+                    android:layout_width="wrap_content"
+                    android:layout_height="wrap_content"
+                    android:enabled="false" />
+            </LinearLayout>
+        </LinearLayout>
+    </LinearLayout>
+
+    <!-- BOTTOM: full-width ROI waveform strip  -->
+    <LinearLayout
+        android:layout_width="match_parent"
+        android:layout_height="0dp"
+        android:layout_marginTop="12dp"
+        android:layout_weight="1"
+        android:background="@drawable/monitor_tile"
+        android:orientation="vertical"
+        android:padding="12dp">
+
+        <!-- Graph title -->
+        <TextView
+            android:layout_width="wrap_content"
+            android:layout_height="wrap_content"
+            android:letterSpacing="0.1"
+            android:text="ROI INTENSITY SIGNALS"
+            android:textColor="@color/monitor_label"
+            android:textSize="12sp"
+            android:textStyle="bold" />
+
+        <!-- Plot takes up the rest of the screen -->
+        <com.example.ece420_vppg.IntensityPlotView
+            android:id="@+id/intensityPlot"
+            android:layout_width="match_parent"
+            android:layout_height="0dp"
+            android:layout_marginTop="8dp"
+            android:layout_weight="1"
+            android:background="@color/monitor_bg" />
+    </LinearLayout>
+</LinearLayout>

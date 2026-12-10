@@ -1,0 +1,22 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+
+    <!-- Material3 theme so the Material widgets (SwitchMaterial, MaterialDivider, MaterialButton)
+         and the ?attr/textAppearance* styles used in the layout resolve correctly.
+         Always-dark (not DayNight) so text stays light on the black monitor background
+         even if the tablet is set to light mode. -->
+    <style name="Theme.ECE420_vPPG" parent="Theme.Material3.Dark.NoActionBar">
+        <!-- Accent used by the Start button and switch "on" state -->
+        <item name="colorPrimary">@color/monitor_green</item>
+        <item name="colorOnPrimary">@color/black</item>
+        <item name="colorSecondary">@color/monitor_green</item>
+        <item name="colorOnSecondary">@color/black</item>
+
+        <!-- Backgrounds -->
+        <item name="android:windowBackground">@color/monitor_bg</item>
+        <item name="colorSurface">@color/monitor_bg</item>
+        <item name="android:colorBackground">@color/monitor_bg</item>
+        <item name="android:statusBarColor">@color/monitor_bg</item>
+        <item name="android:navigationBarColor">@color/monitor_bg</item>
+    </style>
+</resources>
